@@ -1,0 +1,1 @@
+{ "name": "ultron-ai", "version": "1.0.0", "description": "Ultron - personal AI assistant", "main": "server.js", "scripts": { "start": "node server.js" }, "engines": { "node": ">=18" }, "license": "MIT" }
