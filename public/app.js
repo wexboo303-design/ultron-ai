@@ -359,7 +359,6 @@
     el.aiModel.value = settings.model;
     const cur = list.find((p) => p.id === settings.provider);
     el.aiModel.placeholder = cur && cur.defaultModel ? 'Default: ' + cur.defaultModel : 'Pick or type a model name';
-    try { refreshPicker(); } catch (_) { /* picker not ready yet */ }
   }
   function updateChip() {
     if (!status.configured) return;
@@ -368,7 +367,6 @@
     const m = settings.model || (p && p.defaultModel) || status.model || '';
     el.statusText.textContent = 'Online · ' + label;
     el.aboutModel.textContent = 'AI: ' + label + (m ? ' (' + m + ')' : '');
-    try { refreshPicker(); } catch (_) { /* picker not ready yet */ }
   }
   async function loadModels() {
     el.modelList.innerHTML = '';
@@ -1368,10 +1366,10 @@ function newChat() {
   const sb = document.createElement('aside');
   sb.className = 'sidebar'; sb.setAttribute('aria-label', 'Menu');
   sb.innerHTML = '<div class="sb-head"><span class="sb-word">Ultron</span><button type="button" class="icon-btn sb-x" id="sbX" aria-label="Close menu"><svg><use href="#i-close"/></svg></button></div>' +
-    '<button type="button" class="sb-new" id="sbNew"><svg><use href="#i-plus"/></svg>New chat</button><div id="sbNavSlot"></div>' +
+    '<div id="sbNavSlot"></div>' +
     '<input type="search" class="sb-search" id="sbSearch" placeholder="Search chats" aria-label="Search chats" autocomplete="off" />' +
     '<div class="sb-scroll" id="sbScroll"></div>' +
-    '<div class="sb-foot"><button type="button" class="sb-acct" id="sbSet" aria-label="Settings"><span class="sb-av">U</span><span>Settings</span><svg><use href="#i-gear"/></svg></button></div>';
+    '<div class="sb-foot"><button type="button" class="sb-gear" id="sbSet" aria-label="Settings"><svg><use href="#i-gear"/></svg></button><button type="button" class="sb-new" id="sbNew"><svg><use href="#i-plus"/></svg>New chat</button></div>';
   const back = document.createElement('div'); back.className = 'sb-backdrop';
   appEl.append(sb, back);
   sb.querySelector('#sbNavSlot').appendChild(el.nav);
@@ -1450,59 +1448,6 @@ function newChat() {
     real.forEach((p) => sbScroll.appendChild(p));
   }
   renderSide();
-
-  /* ---------------- home greeting, chips under the typing box, model picker ---------------- */
-  const hr = new Date().getHours();
-  const greet = document.createElement('p'); greet.className = 'hero-greet';
-  greet.textContent = hr < 5 ? 'Still up?' : hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
-  document.getElementById('hero').insertBefore(greet, document.getElementById('heroTitle'));
-  const formEl = document.getElementById('composer');
-  formEl.parentElement.appendChild(document.getElementById('chips'));
-
-  const modelBtn = document.createElement('button');
-  modelBtn.type = 'button'; modelBtn.className = 'model-btn'; modelBtn.setAttribute('aria-haspopup', 'listbox');
-  el.micBtn.before(modelBtn);
-  const pop = document.createElement('div'); pop.className = 'model-pop'; pop.hidden = true; formEl.appendChild(pop);
-  const modelCache = {}; let popOpen = '';
-  function refreshPicker() {
-    const p = (status.providers || []).find((x) => x.id === settings.provider);
-    const m = settings.model || (p && p.defaultModel) || '';
-    modelBtn.innerHTML = '<span></span><i>▾</i>';
-    modelBtn.firstChild.textContent = p ? p.label + (m ? ' · ' + m : '') : 'Choose model';
-  }
-  async function modelsOf(id) {
-    if (modelCache[id]) return modelCache[id];
-    const headers = {}; if (settings.accessCode) headers['x-access-code'] = settings.accessCode;
-    try { const j = await (await fetch('/api/models?provider=' + encodeURIComponent(id), { headers, cache: 'no-store' })).json(); return (modelCache[id] = j.models || []); } catch (_) { return []; }
-  }
-  function pickProvider(pid) { if (settings.provider !== pid) { el.aiProvider.value = pid; el.aiProvider.dispatchEvent(new Event('change')); } refreshPicker(); }
-  function pickModel(pid, id) { pickProvider(pid); el.aiModel.value = id; el.aiModel.dispatchEvent(new Event('change')); refreshPicker(); }
-  function renderPop() {
-    pop.innerHTML = '';
-    const list = status.providers || [];
-    if (!list.length) { pop.textContent = 'No AI provider is set up on the server yet.'; return; }
-    for (const p of list) {
-      const row = document.createElement('button'); row.type = 'button'; row.className = 'mp-prov' + (p.id === settings.provider ? ' on' : '');
-      row.innerHTML = '<span></span><i>' + (popOpen === p.id ? '⌃' : '⌄') + '</i>'; row.firstChild.textContent = p.label;
-      row.addEventListener('click', (e) => { e.stopPropagation(); popOpen = popOpen === p.id ? '' : p.id; if (popOpen) pickProvider(p.id); renderPop(); });
-      pop.appendChild(row);
-      if (popOpen !== p.id) continue;
-      const box = document.createElement('div'); box.className = 'mp-models'; box.textContent = 'Loading models…'; pop.appendChild(box);
-      modelsOf(p.id).then((ms) => {
-        box.textContent = '';
-        const cur = settings.provider === p.id ? (settings.model || p.defaultModel || '') : '';
-        [p.defaultModel, ...ms].filter((v, i, arr) => v && arr.indexOf(v) === i).slice(0, 80).forEach((id) => {
-          const b = document.createElement('button'); b.type = 'button'; b.className = 'mp-model' + (id === cur ? ' on' : ''); b.textContent = id;
-          b.addEventListener('click', (e) => { e.stopPropagation(); pickModel(p.id, id); pop.hidden = true; });
-          box.appendChild(b);
-        });
-        if (!box.children.length) box.textContent = 'No list available. Type a model name in Settings.';
-      });
-    }
-  }
-  modelBtn.addEventListener('click', (e) => { e.stopPropagation(); pop.hidden = !pop.hidden; if (!pop.hidden) { popOpen = settings.provider; renderPop(); } });
-  document.addEventListener('click', (e) => { if (!pop.contains(e.target)) pop.hidden = true; });
-  refreshPicker();
 
   /* ---------------- start ---------------- */
   renderVoiceToggle();

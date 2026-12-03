@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* ULTRON service worker: caches the app shell so it opens instantly and offline.
    API calls are NEVER cached (chat always goes to the live server). */
-const CACHE = 'ultron-v3';
+const CACHE = 'ultron-v2';
 const SHELL = [
   '/', '/index.html', '/style.css', '/app.js', '/manifest.json',
   '/icons/icon-192.png', '/icons/icon-512.png', '/icons/maskable-512.png', '/icons/apple-touch-icon.png',
