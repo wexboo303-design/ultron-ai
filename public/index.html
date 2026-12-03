@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>ULTRON</title>
+  <meta name="description" content="ULTRON - AI assistant for chat, coding, games and video scripts." />
+  <meta name="theme-color" content="#0b0206" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/png" href="/icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <!-- Logo sprite -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="logo" viewBox="0 0 100 100">
+        <polygon points="50,6 88,28 88,72 50,94 12,72 12,28" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/>
+        <polygon points="50,20 76,35 76,65 50,80 24,65 24,35" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".55"/>
+        <path d="M35 34v20a15 15 0 0 0 30 0V34" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="50" cy="50" r="3" fill="currentColor" opacity=".0"/>
+      </symbol>
+      <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V22h2v-3.08A7 7 0 0 0 19 12h-2Z" fill="currentColor"/></symbol>
+      <symbol id="i-send" viewBox="0 0 24 24"><path d="M3.4 20.4 21 12 3.4 3.6 3.39 10l12.6 2-12.6 2z" fill="currentColor"/></symbol>
+      <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M9 3h6l1 2h4v2H4V5h4l1-2Zm-3 6h12l-1 12H7L6 9Z" fill="currentColor"/></symbol>
+      <symbol id="i-gear" viewBox="0 0 24 24"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1l.4 2.6h4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5L19.4 13ZM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Z" fill="currentColor"/></symbol>
+      <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M3 10v4h4l5 4V6L7 10H3Zm13.5 2a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4ZM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6Z" fill="currentColor"/></symbol>
+      <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 10v4h4l5 4V6L7 10H3Zm13.6 2 2.7-2.7-1.4-1.4-2.7 2.7-2.7-2.7-1.4 1.4 2.7 2.7-2.7 2.7 1.4 1.4 2.7-2.7 2.7 2.7 1.4-1.4-2.7-2.7Z" fill="currentColor"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1Zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Zm0 16H8V7h11v14Z" fill="currentColor"/></symbol>
+      <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8l-5 4V6a2 2 0 0 1 1-2Z" fill="currentColor"/></symbol>
+      <symbol id="i-code" viewBox="0 0 24 24"><path d="m8.6 16.6-4.6-4.6 4.6-4.6L10 8.8 6.8 12 10 15.2l-1.4 1.4Zm6.8 0L14 15.2l3.2-3.2L14 8.8l1.4-1.4 4.6 4.6-4.6 4.6Z" fill="currentColor"/></symbol>
+      <symbol id="i-game" viewBox="0 0 24 24"><path d="M7 7h10a5 5 0 0 1 4.9 4l.9 4.5a3 3 0 0 1-5.2 2.5L16 16H8l-1.6 2a3 3 0 0 1-5.2-2.5l.9-4.5A5 5 0 0 1 7 7Zm0 3v1.5H5.5V13H7v1.5h1.5V13H10v-1.5H8.5V10H7Zm9 1a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm2 2a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z" fill="currentColor"/></symbol>
+      <symbol id="i-video" viewBox="0 0 24 24"><path d="M4 5h11a2 2 0 0 1 2 2v3.5l5-3v9l-5-3V17a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z" fill="currentColor"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7L8 5Z" fill="currentColor"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M5 20h14v-2H5v2Zm7-3 6-6h-4V4h-4v7H6l6 6Z" fill="currentColor"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="m6.4 5 5.6 5.6L17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4 6.4 5Z" fill="currentColor"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6V5Z" fill="currentColor"/></symbol>
+      <symbol id="i-history" viewBox="0 0 24 24"><path d="M13 3a9 9 0 0 0-9 9H1l3.9 3.9L9 12H6a7 7 0 1 1 2.05 4.95l-1.42 1.42A9 9 0 1 0 13 3Zm-1 5v5l4.3 2.5.8-1.3-3.6-2.1V8H12Z" fill="currentColor"/></symbol>
+      <symbol id="i-image" viewBox="0 0 24 24"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm3.5 4a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3ZM5 19h14v-3.5l-3.5-4-4 4.5-2.5-2.5L5 17v2Z" fill="currentColor"/></symbol>
+      <symbol id="i-clip" viewBox="0 0 24 24"><path d="M16.5 6v11.5a4 4 0 0 1-8 0V5a2.5 2.5 0 0 1 5 0v10.5a1 1 0 0 1-2 0V6H10v9.5a2.5 2.5 0 0 0 5 0V5a4 4 0 0 0-8 0v12.5a5.5 5.5 0 0 0 11 0V6h-1.5Z" fill="currentColor"/></symbol>
+      <symbol id="i-compose" viewBox="0 0 24 24"><path d="M5 3h8v2H5v14h14v-8h2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm13.6-.4 2.8 2.8L12 14.8l-3.1.6.6-3.1 9.1-9.7Z" fill="currentColor"/></symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M17.65 6.35A8 8 0 1 0 19.73 14h-2.08a6 6 0 1 1-1.41-6.24L13 11h7V4l-2.35 2.35Z" fill="currentColor"/></symbol>
+    </defs>
+  </svg>
+
+  <div class="app" id="app">
+    <div class="bg-grid" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <div class="brand">
+        <div class="orb orb-mini" id="miniOrb" data-state="idle" aria-hidden="true">
+          <span class="ring r1"></span><span class="ring r2"></span><span class="core"></span>
+          <svg class="logo"><use href="#logo"/></svg>
+        </div>
+        <div class="brand-text">
+          <h1>ULTRON</h1>
+          <button class="status" id="statusChip" type="button" aria-live="polite">
+            <span class="dot"></span><span id="statusText">Checking…</span>
+          </button>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="voiceToggle" type="button" aria-label="Toggle spoken replies" aria-pressed="false">
+          <svg><use href="#i-mute"/></svg>
+        </button>
+        <button class="icon-btn" id="clearBtn" type="button" aria-label="New chat" title="New chat (this chat stays saved in History)">
+          <svg><use href="#i-compose"/></svg>
+        </button>
+        <button class="icon-btn" id="histBtn" type="button" aria-label="Saved chats" title="Saved chats">
+          <svg><use href="#i-history"/></svg>
+        </button>
+        <button class="icon-btn" id="settingsBtn" type="button" aria-label="Settings">
+          <svg><use href="#i-gear"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="chat" id="chat" aria-live="polite">
+      <section class="hero" id="hero">
+        <div class="orb orb-hero" id="heroOrb" data-state="idle" aria-hidden="true">
+          <span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span>
+          <span class="wave w1"></span><span class="wave w2"></span>
+          <span class="core"></span>
+          <svg class="logo"><use href="#logo"/></svg>
+        </div>
+        <h2 id="heroTitle">ULTRON</h2>
+        <p class="hero-sub" id="heroSub">Your personal AI assistant</p>
+        <p class="creator">Created by <strong>Rehan</strong></p>
+        <div class="chips" id="chips"></div>
+      </section>
+      <div class="messages" id="messages"></div>
+    </main>
+
+    <div class="composer-wrap">
+      <div class="jarvis-bar" id="jarvisBar" hidden>
+        <button type="button" class="jv-btn" id="jvConvo">🎙 Hands-free</button>
+        <button type="button" class="jv-btn" id="jvWake">👂 Wake word: Hey Ultron</button>
+        <span class="jv-note">Works while this app is open.</span>
+      </div>
+      <div class="video-controls" id="videoControls" hidden>
+        <label for="videoLen">Video length: <strong id="videoLenLabel">30 sec</strong></label>
+        <input type="range" id="videoLen" min="0" max="14" step="1" value="3" />
+        <div class="vl-scale"><span>5 sec</span><span>1 hour</span></div>
+        <p class="vl-note">Writes the full script &amp; storyboard for your length. It cannot render video files.</p>
+      </div>
+      <div class="pills" id="pills" hidden></div>
+      <div class="plus-menu" id="plusMenu" hidden>
+        <button type="button" data-act="file"><svg><use href="#i-clip"/></svg>Upload file</button>
+        <button type="button" data-act="photo"><svg><use href="#i-image"/></svg>Upload photo</button>
+        <button type="button" data-act="image"><svg><use href="#i-image"/></svg>Create image</button>
+      </div>
+      <input type="file" id="photoInput" hidden accept="image/*" />
+      <input type="file" id="fileInput" hidden accept=".pdf,.docx,.txt,.md,.csv,.tsv,.json,.xml,.html,.htm,.css,.js,.ts,.py,.java,.c,.cpp,.cs,.php,.rb,.go,.rs,.sql,.yaml,.yml,.log,.ini" />
+      <form class="composer" id="composer" autocomplete="off">
+        <button class="mic-btn" id="plusBtn" type="button" aria-label="Add: upload a file or create an image" title="Upload file or create image">
+          <svg><use href="#i-plus"/></svg>
+        </button>
+        <button class="mic-btn" id="micBtn" type="button" aria-label="Speak with microphone">
+          <svg><use href="#i-mic"/></svg>
+        </button>
+        <textarea id="input" rows="1" placeholder="Ask ULTRON anything…" enterkeyhint="send" aria-label="Message"></textarea>
+        <button class="send-btn" id="sendBtn" type="submit" aria-label="Send message">
+          <svg><use href="#i-send"/></svg>
+        </button>
+      </form>
+    </div>
+
+    <nav class="bottom-nav" id="nav" aria-label="Modes">
+      <button type="button" data-mode="chat" class="active"><svg><use href="#i-chat"/></svg><span>Chat</span></button>
+      <button type="button" data-mode="code"><svg><use href="#i-code"/></svg><span>Code</span></button>
+      <button type="button" data-mode="game"><svg><use href="#i-game"/></svg><span>Game</span></button>
+      <button type="button" data-mode="jarvis"><svg><use href="#i-mic"/></svg><span>Ultron</span></button>
+      <button type="button" data-mode="video"><svg><use href="#i-video"/></svg><span>Video</span></button>
+    </nav>
+  </div>
+
+  <!-- Settings -->
+  <dialog class="sheet" id="settings">
+    <form method="dialog" class="sheet-inner" id="settingsForm">
+      <div class="sheet-head">
+        <h3>Settings</h3>
+        <button class="icon-btn" value="close" aria-label="Close settings"><svg><use href="#i-close"/></svg></button>
+      </div>
+
+      <div class="field">
+        <label for="aiProvider">AI provider</label>
+        <select id="aiProvider"></select>
+      </div>
+      <div class="field">
+        <label for="aiModel">Model</label>
+        <input type="text" id="aiModel" list="modelList" placeholder="Pick or type a model name" autocomplete="off" autocapitalize="off" spellcheck="false" />
+        <datalist id="modelList"></datalist>
+        <small id="modelHint">Only providers with a key on the server are shown.</small>
+      </div>
+
+      <div class="field">
+        <label for="accessCode">Access code</label>
+        <input type="password" id="accessCode" placeholder="Only needed if you set ACCESS_CODE" autocomplete="off" />
+        <small id="accessHint">Stored only on this phone.</small>
+      </div>
+
+      <div class="field">
+        <label for="speechLang">Microphone language</label>
+        <select id="speechLang">
+          <option value="en-IN">English (India)</option>
+          <option value="en-US">English (US)</option>
+          <option value="en-GB">English (UK)</option>
+        </select>
+      </div>
+
+      <div class="field row">
+        <label for="autoSpeak">Speak replies aloud</label>
+        <input type="checkbox" id="autoSpeak" />
+      </div>
+      <div class="field row">
+        <label for="autoSend">Send automatically after voice input</label>
+        <input type="checkbox" id="autoSend" />
+      </div>
+      <div class="field">
+        <label for="voiceRate">Voice speed: <span id="voiceRateLabel">1.0×</span></label>
+        <input type="range" id="voiceRate" min="0.7" max="1.4" step="0.1" value="1" />
+      </div>
+      <div class="field">
+        <button type="button" class="btn ghost" id="testVoice">Test voice</button>
+      </div>
+
+      <div class="field">
+        <button type="button" class="btn" id="installBtn">Install on this phone</button>
+        <small id="installHint"></small>
+      </div>
+
+      <div class="about">
+        <svg class="logo"><use href="#logo"/></svg>
+        <div><strong>ULTRON</strong><br /><span id="aboutModel">AI: not connected</span></div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Saved chats -->
+  <dialog class="sheet" id="histSheet">
+    <div class="sheet-inner">
+      <div class="sheet-head">
+        <h3>Saved chats</h3>
+        <form method="dialog"><button class="icon-btn" aria-label="Close saved chats"><svg><use href="#i-close"/></svg></button></form>
+      </div>
+      <div class="hist-list" id="histList"></div>
+    </div>
+  </dialog>
+
+  <!-- Code preview -->
+  <div class="preview" id="preview" hidden>
+    <div class="preview-bar">
+      <strong>Live preview</strong>
+      <div>
+        <button class="icon-btn" id="previewReload" type="button" aria-label="Restart preview"><svg><use href="#i-refresh"/></svg></button>
+        <button class="icon-btn" id="previewClose" type="button" aria-label="Close preview"><svg><use href="#i-close"/></svg></button>
+      </div>
+    </div>
+    <iframe id="previewFrame" title="Preview" sandbox="allow-scripts allow-modals allow-forms allow-pointer-lock"></iframe>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
