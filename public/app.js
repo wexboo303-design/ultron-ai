@@ -57,7 +57,7 @@
   let mode = 'chat';
   const urlMode = new URLSearchParams(location.search).get('mode');
   if (urlMode && MODES[urlMode]) mode = urlMode;
-  else { const sm = store.get('nj_mode', 'chat'); if (MODES[sm]) mode = sm; }
+  else { const sm = store.get('nj_mode', 'chat'); if (MODES[sm] && sm !== 'game' && sm !== 'video') mode = sm; }
 
   let status = { checked: false, configured: false, problem: '', provider: '', model: '', needsAccessCode: false };
   let busy = false;
@@ -84,10 +84,12 @@
     const i = chats.findIndex((c) => c.id === id);
     if (!msgs.length) { if (i >= 0) chats.splice(i, 1); }
     else {
-      const c = { id, mode: m, title: chatTitle(msgs), ts: Date.now(), msgs };
+      const old = i >= 0 ? chats[i] : null;
+      const c = { id, mode: m, title: old && old.renamed ? old.title : chatTitle(msgs), ts: Date.now(), msgs };
+      if (old) { if (old.pin) c.pin = true; if (old.proj) c.proj = old.proj; if (old.renamed) c.renamed = true; }
       if (i >= 0) chats[i] = c; else chats.unshift(c);
     }
-    chats = chats.slice(0, 30);
+    chats = chats.filter((c, k) => k < 30 || c.pin);
     store.set('nj_chats', chats); store.set('nj_active', activeIds);
     try { renderSide(); } catch (_) { /* sidebar not ready yet */ }
   }
@@ -357,6 +359,7 @@
     el.aiModel.value = settings.model;
     const cur = list.find((p) => p.id === settings.provider);
     el.aiModel.placeholder = cur && cur.defaultModel ? 'Default: ' + cur.defaultModel : 'Pick or type a model name';
+    try { refreshPicker(); } catch (_) { /* picker not ready yet */ }
   }
   function updateChip() {
     if (!status.configured) return;
@@ -365,6 +368,7 @@
     const m = settings.model || (p && p.defaultModel) || status.model || '';
     el.statusText.textContent = 'Online · ' + label;
     el.aboutModel.textContent = 'AI: ' + label + (m ? ' (' + m + ')' : '');
+    try { refreshPicker(); } catch (_) { /* picker not ready yet */ }
   }
   async function loadModels() {
     el.modelList.innerHTML = '';
@@ -1301,7 +1305,7 @@ function newChat() {
     lastSetupShown = false;
     renderAll();
     if (!status.configured && status.checked) showSetupIfNeeded(true);
-    toast('New chat started. Your previous chat is saved. Tap the clock icon to open it.');
+    toast('New chat started. Your previous chat is saved. Find it in the menu.');
   }
   function openChat(id) {
     const c = chats.find((x) => x.id === id);
@@ -1359,23 +1363,146 @@ function newChat() {
   el.previewClose.addEventListener('click', () => closePreview(false));
   el.previewReload.addEventListener('click', () => { el.previewFrame.srcdoc = ''; setTimeout(() => { el.previewFrame.srcdoc = withViewport(previewCode); }, 30); });
 
-  /* ---------------- desktop sidebar ---------------- */
+  /* ---------------- sidebar: slide-in menu on phones, fixed on laptops ---------------- */
   const appEl = document.getElementById('app');
   const sb = document.createElement('aside');
-  sb.className = 'sidebar'; sb.setAttribute('aria-label', 'Chats');
-  sb.innerHTML = '<button type="button" class="sb-new" id="sbNew"><svg><use href="#i-compose"/></svg>New chat</button>' +
+  sb.className = 'sidebar'; sb.setAttribute('aria-label', 'Menu');
+  sb.innerHTML = '<div class="sb-head"><span class="sb-word">Ultron</span><button type="button" class="icon-btn sb-x" id="sbX" aria-label="Close menu"><svg><use href="#i-close"/></svg></button></div>' +
+    '<button type="button" class="sb-new" id="sbNew"><svg><use href="#i-plus"/></svg>New chat</button><div id="sbNavSlot"></div>' +
     '<input type="search" class="sb-search" id="sbSearch" placeholder="Search chats" aria-label="Search chats" autocomplete="off" />' +
-    '<div class="sb-title">Chats</div><div class="hist-list sb-list" id="sbList"></div>' +
-    '<div class="sb-foot" id="sbFoot"><button type="button" class="sb-set" id="sbSet"><svg><use href="#i-gear"/></svg>Settings</button></div>';
-  appEl.insertBefore(sb, appEl.firstChild);
-  const sbList = sb.querySelector('#sbList'), sbSearch = sb.querySelector('#sbSearch'), sbFoot = sb.querySelector('#sbFoot');
-  function renderSide() { renderHistory(sbList, sbSearch.value); }
-  sb.querySelector('#sbNew').addEventListener('click', newChat);
-  sb.querySelector('#sbSet').addEventListener('click', openSettings);
-  sbSearch.addEventListener('input', renderSide);
-  const wide = window.matchMedia('(min-width: 900px)');
-  function placeNav() { if (wide.matches) sb.insertBefore(el.nav, sbFoot); else appEl.appendChild(el.nav); }
-  wide.addEventListener('change', placeNav); placeNav(); renderSide();
+    '<div class="sb-scroll" id="sbScroll"></div>' +
+    '<div class="sb-foot"><button type="button" class="sb-acct" id="sbSet" aria-label="Settings"><span class="sb-av">U</span><span>Settings</span><svg><use href="#i-gear"/></svg></button></div>';
+  const back = document.createElement('div'); back.className = 'sb-backdrop';
+  appEl.append(sb, back);
+  sb.querySelector('#sbNavSlot').appendChild(el.nav);
+  const sbSearch = sb.querySelector('#sbSearch'), sbScroll = sb.querySelector('#sbScroll');
+  const openSide = (on) => { sb.classList.toggle('open', on); back.classList.toggle('show', on); };
+  const menuBtn = document.createElement('button');
+  menuBtn.type = 'button'; menuBtn.className = 'icon-btn menu-btn'; menuBtn.setAttribute('aria-label', 'Open menu');
+  menuBtn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  document.querySelector('.brand').prepend(menuBtn);
+  menuBtn.addEventListener('click', () => openSide(true));
+  back.addEventListener('click', () => openSide(false));
+  sb.querySelector('#sbX').addEventListener('click', () => openSide(false));
+  sb.querySelector('#sbNew').addEventListener('click', () => { newChat(); openSide(false); });
+  sb.querySelector('#sbSet').addEventListener('click', () => { openSide(false); openSettings(); });
+  el.nav.addEventListener('click', () => openSide(false));
+  sbSearch.addEventListener('input', () => renderSide());
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { openSide(false); closeMenu(); } });
+  document.addEventListener('click', () => closeMenu());
+
+  const saveChats = () => { store.set('nj_chats', chats); renderSide(); };
+  const projectNames = () => [...new Set(chats.map((c) => c.proj).filter(Boolean))];
+  async function shareChat(c) {
+    const text = c.title + '\n\n' + c.msgs.map((m) => (m.role === 'user' ? 'You: ' : 'Ultron: ') + String(m.content).replace(/\[\[file:[^\]]*\]\]\n?/g, '')).join('\n\n');
+    try { if (navigator.share) { await navigator.share({ title: c.title, text }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(text); toast('Chat copied. Paste it anywhere to share.'); } catch (_) { toast('Could not share this chat.', true); }
+  }
+  let menuEl = null;
+  function closeMenu() { if (menuEl) { menuEl.remove(); menuEl = null; } }
+  function showMenu(c, anchor, sub) {
+    closeMenu();
+    const m = document.createElement('div'); m.className = 'ctx'; menuEl = m;
+    const add = (label, fn, cls) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (cls) b.className = cls; b.addEventListener('click', (e) => { e.stopPropagation(); fn(); }); m.appendChild(b); };
+    if (sub === 'proj') {
+      add('‹ Back', () => showMenu(c, anchor));
+      projectNames().forEach((p) => add(p + (c.proj === p ? '  ✓' : ''), () => { c.proj = p; closeMenu(); saveChats(); }));
+      add('+ New project', () => { closeMenu(); const n = (prompt('Project name') || '').trim().slice(0, 40); if (n) { c.proj = n; saveChats(); } });
+      if (c.proj) add('Remove from project', () => { delete c.proj; closeMenu(); saveChats(); });
+    } else {
+      add(c.pin ? 'Unpin' : 'Pin', () => { c.pin = !c.pin; closeMenu(); saveChats(); });
+      add('Share', () => { closeMenu(); shareChat(c); });
+      add('Rename', () => { closeMenu(); const n = (prompt('Rename chat', c.title) || '').trim().slice(0, 80); if (n) { c.title = n; c.renamed = true; saveChats(); } });
+      add('Add to project', () => showMenu(c, anchor, 'proj'));
+      add('Delete', () => { closeMenu(); deleteChat(c.id); }, 'danger');
+    }
+    sb.appendChild(m);
+    const r = anchor.getBoundingClientRect(), s = sb.getBoundingClientRect();
+    m.style.top = Math.max(8, Math.min(r.bottom - s.top + 4, s.height - m.offsetHeight - 8)) + 'px';
+  }
+  function chatRow(c) {
+    const r = document.createElement('div'); r.className = 'sb-row' + (c.id === activeIds[mode] ? ' current' : '');
+    const o = document.createElement('button'); o.type = 'button'; o.className = 'sb-open'; o.textContent = c.title;
+    o.addEventListener('click', () => { openChat(c.id); openSide(false); });
+    const d = document.createElement('button'); d.type = 'button'; d.className = 'sb-dots'; d.setAttribute('aria-label', 'Chat options'); d.textContent = '⋯';
+    d.addEventListener('click', (e) => { e.stopPropagation(); showMenu(c, d); });
+    r.addEventListener('contextmenu', (e) => { e.preventDefault(); showMenu(c, d); });
+    r.append(o, d); return r;
+  }
+  const closedSecs = new Set();
+  function section(key, title, list) {
+    if (!list.length) return null;
+    const d = document.createElement('details'); d.className = 'sb-sec'; d.open = !closedSecs.has(key);
+    const s = document.createElement('summary'); s.textContent = title; d.appendChild(s);
+    list.forEach((c) => d.appendChild(chatRow(c)));
+    d.addEventListener('toggle', () => { if (d.open) closedSecs.delete(key); else closedSecs.add(key); });
+    return d;
+  }
+  function renderSide() {
+    const q = sbSearch.value.trim().toLowerCase();
+    const list = chats.filter((c) => c.mode === mode && (!q || c.title.toLowerCase().includes(q)));
+    const loose = list.filter((c) => !c.pin);
+    const parts = [section('pin', 'Pinned', list.filter((c) => c.pin))];
+    [...new Set(loose.map((c) => c.proj).filter(Boolean))].forEach((p) => parts.push(section('p:' + p, p, loose.filter((c) => c.proj === p))));
+    parts.push(section('recent', 'Recents', loose.filter((c) => !c.proj)));
+    const real = parts.filter(Boolean);
+    sbScroll.innerHTML = real.length ? '' : '<p class="hist-empty">No chats yet.</p>';
+    real.forEach((p) => sbScroll.appendChild(p));
+  }
+  renderSide();
+
+  /* ---------------- home greeting, chips under the typing box, model picker ---------------- */
+  const hr = new Date().getHours();
+  const greet = document.createElement('p'); greet.className = 'hero-greet';
+  greet.textContent = hr < 5 ? 'Still up?' : hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
+  document.getElementById('hero').insertBefore(greet, document.getElementById('heroTitle'));
+  const formEl = document.getElementById('composer');
+  formEl.parentElement.appendChild(document.getElementById('chips'));
+
+  const modelBtn = document.createElement('button');
+  modelBtn.type = 'button'; modelBtn.className = 'model-btn'; modelBtn.setAttribute('aria-haspopup', 'listbox');
+  el.micBtn.before(modelBtn);
+  const pop = document.createElement('div'); pop.className = 'model-pop'; pop.hidden = true; formEl.appendChild(pop);
+  const modelCache = {}; let popOpen = '';
+  function refreshPicker() {
+    const p = (status.providers || []).find((x) => x.id === settings.provider);
+    const m = settings.model || (p && p.defaultModel) || '';
+    modelBtn.innerHTML = '<span></span><i>▾</i>';
+    modelBtn.firstChild.textContent = p ? p.label + (m ? ' · ' + m : '') : 'Choose model';
+  }
+  async function modelsOf(id) {
+    if (modelCache[id]) return modelCache[id];
+    const headers = {}; if (settings.accessCode) headers['x-access-code'] = settings.accessCode;
+    try { const j = await (await fetch('/api/models?provider=' + encodeURIComponent(id), { headers, cache: 'no-store' })).json(); return (modelCache[id] = j.models || []); } catch (_) { return []; }
+  }
+  function pickProvider(pid) { if (settings.provider !== pid) { el.aiProvider.value = pid; el.aiProvider.dispatchEvent(new Event('change')); } refreshPicker(); }
+  function pickModel(pid, id) { pickProvider(pid); el.aiModel.value = id; el.aiModel.dispatchEvent(new Event('change')); refreshPicker(); }
+  function renderPop() {
+    pop.innerHTML = '';
+    const list = status.providers || [];
+    if (!list.length) { pop.textContent = 'No AI provider is set up on the server yet.'; return; }
+    for (const p of list) {
+      const row = document.createElement('button'); row.type = 'button'; row.className = 'mp-prov' + (p.id === settings.provider ? ' on' : '');
+      row.innerHTML = '<span></span><i>' + (popOpen === p.id ? '⌃' : '⌄') + '</i>'; row.firstChild.textContent = p.label;
+      row.addEventListener('click', (e) => { e.stopPropagation(); popOpen = popOpen === p.id ? '' : p.id; if (popOpen) pickProvider(p.id); renderPop(); });
+      pop.appendChild(row);
+      if (popOpen !== p.id) continue;
+      const box = document.createElement('div'); box.className = 'mp-models'; box.textContent = 'Loading models…'; pop.appendChild(box);
+      modelsOf(p.id).then((ms) => {
+        box.textContent = '';
+        const cur = settings.provider === p.id ? (settings.model || p.defaultModel || '') : '';
+        [p.defaultModel, ...ms].filter((v, i, arr) => v && arr.indexOf(v) === i).slice(0, 80).forEach((id) => {
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'mp-model' + (id === cur ? ' on' : ''); b.textContent = id;
+          b.addEventListener('click', (e) => { e.stopPropagation(); pickModel(p.id, id); pop.hidden = true; });
+          box.appendChild(b);
+        });
+        if (!box.children.length) box.textContent = 'No list available. Type a model name in Settings.';
+      });
+    }
+  }
+  modelBtn.addEventListener('click', (e) => { e.stopPropagation(); pop.hidden = !pop.hidden; if (!pop.hidden) { popOpen = settings.provider; renderPop(); } });
+  document.addEventListener('click', (e) => { if (!pop.contains(e.target)) pop.hidden = true; });
+  refreshPicker();
 
   /* ---------------- start ---------------- */
   renderVoiceToggle();
