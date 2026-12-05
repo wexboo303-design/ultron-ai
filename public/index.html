@@ -1,290 +1,228 @@
-<!DOCTYPE html>
-<html lang="en" data-t="light">
+<!doctype html>
+<html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Zynex Chat</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Sora:wght@600;700&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#F5F6FA;--pan:#fff;--side:#ECEEF6;--ink:#14172A;--mut:#667089;--line:#E1E4EE;--hov:rgba(20,23,42,.06);--ub:color-mix(in srgb,var(--ac) 11%,#fff);--on:#fff;--ac:#5B5BF0;--err:#C4321F;--sh:0 1px 2px rgba(20,23,42,.05),0 12px 32px -14px rgba(20,23,42,.22)}
-[data-t=dark]{--bg:#0D0F16;--pan:#161924;--side:#090B11;--ink:#ECEEF8;--mut:#8D94AB;--line:#232738;--hov:rgba(255,255,255,.07);--ub:color-mix(in srgb,var(--ac) 22%,#0D0F16);--err:#F97066;--sh:0 12px 34px -10px rgba(0,0,0,.7)}
-*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--line) transparent}html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font:15px/1.65 Figtree,"Segoe UI","Noto Sans Devanagari",system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
-h1,h2,h3,.brand b{font-family:Sora,Figtree,"Segoe UI",system-ui,sans-serif;letter-spacing:-.02em}
-button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0}
-:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-#app{display:flex;height:100%;background:var(--side)}
-aside{width:268px;display:flex;flex-direction:column;padding:12px 10px;flex:none;position:relative}
-aside.hide{display:none}
-.top{display:flex;align-items:center;gap:2px;margin:2px 2px 14px}
-.brand{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
-.logo,.av,.m:not(.u)::before,.orb,.send{background:linear-gradient(140deg,var(--ac),color-mix(in srgb,var(--ac) 45%,#c026d3));color:#fff}
-.logo{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font:700 18px Sora,system-ui;box-shadow:0 6px 16px -6px var(--ac)}
-.brand b{font-size:17px;line-height:1.1;display:block}.brand small{display:block;color:var(--mut);font-size:11.5px;line-height:1.2}
-.ib{padding:4px 9px;border-radius:9px;color:var(--mut);font-size:16px}.ib:hover,nav button:hover,.ci:hover,.it:hover{background:var(--hov)}
-nav button{display:flex;gap:11px;align-items:center;width:100%;padding:8px 11px;border-radius:10px;text-align:left}
-nav button.on{background:color-mix(in srgb,var(--ac) 13%,transparent);color:var(--ac);font-weight:600}
-nav i{width:16px;font-style:normal;text-align:center;color:var(--mut)}nav button.on i{color:var(--ac)}
-.lab{padding:16px 11px 5px;color:var(--mut);font-size:12.5px;font-weight:600}
-#chats{flex:1;overflow:auto}
-.ci{display:flex;justify-content:space-between;gap:6px;padding:7px 11px;border-radius:10px;cursor:pointer;color:var(--mut)}
-.ci span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.ci.on{background:var(--hov);color:var(--ink);font-weight:500}
-.ci b{visibility:hidden}.ci:hover b{visibility:visible}.ci b:hover{color:var(--err)}
-.mut{color:var(--mut);padding:6px 11px}
-#ubtn{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;width:100%;margin-top:6px}#ubtn:hover{background:var(--hov)}
-.av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:600}
-.pop{position:absolute;background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:var(--sh);z-index:20;min-width:220px}
-.pop[hidden]{display:none}
-.it{display:block;width:100%;text-align:left;padding:8px 11px;border-radius:9px}.it small{display:block;color:var(--mut)}
-#umenu{bottom:60px;left:10px}#bmenu{top:52px;left:10px}
-section{flex:1;display:flex;flex-direction:column;min-width:0;background:var(--bg);border-radius:18px 0 0 18px;overflow:hidden}
-#tabs{display:flex;align-items:center;gap:6px;padding:10px 14px 0;overflow-x:auto;scrollbar-width:none}
-.tab{display:flex;gap:8px;align-items:center;padding:5px 6px 5px 13px;border-radius:99px;max-width:200px;cursor:pointer;color:var(--mut);font-size:13.5px}
-.tab:hover{background:var(--hov)}.tab span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.tab.on{background:var(--pan);color:var(--ink);box-shadow:0 1px 2px rgba(20,23,42,.08),0 0 0 1px var(--line)}
-.tab b{font-weight:400;width:20px;height:20px;border-radius:50%;display:grid;place-items:center}.tab b:hover{background:var(--hov)}
-#main{flex:1;display:flex;flex-direction:column;min-height:0}
-.bar{display:flex;align-items:center;gap:12px;padding:10px 22px}
-.bar .t{font:600 15px Sora,system-ui;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.dot{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--mut);padding:3px 10px 3px 8px;border-radius:99px;background:var(--hov)}
-.dot::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--err)}.dot::after{content:"Offline"}
-.dot.on::before{background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.2)}.dot.on::after{content:"Online"}
-.rel{position:relative}.rel .pop{top:38px;right:0}
-.mb{border:1px solid var(--line);background:var(--pan);border-radius:10px;padding:5px 13px;font-weight:500}.mb:hover{border-color:var(--ac)}
-#msgs{flex:1;overflow:auto;padding:18px 22px 8px}
-.col{max-width:780px;margin:auto}
-.m{margin-bottom:26px;white-space:pre-wrap;overflow-wrap:anywhere}
-.m.u{background:var(--ub);padding:10px 16px;border-radius:18px 18px 4px 18px;margin-left:auto;width:fit-content;max-width:85%}
-.m:not(.u){position:relative;padding-left:44px;min-height:32px}
-.m:not(.u)::before{content:"Z";position:absolute;left:0;top:0;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font:700 14px Sora,system-ui}
-.m.err{color:var(--err)}.m.err::before{background:var(--err)}
-.md:empty::before{content:"\25CF  \25CF  \25CF";font-size:10px;color:var(--ac);animation:bl 1.2s infinite;line-height:30px}@keyframes bl{50%{opacity:.25}}
-.cp{display:block;color:var(--mut);font-size:12.5px;padding:4px 0}.cp:hover{color:var(--ac)}
-code{background:var(--hov);padding:1px 6px;border-radius:6px;font:13px "JetBrains Mono",Consolas,monospace}
-pre{white-space:pre;background:#10121A;color:#E4E7F3;padding:14px 16px;border-radius:12px;overflow:auto;margin:10px 0}pre code{padding:0;background:none;color:inherit}
-.hello{text-align:center;margin-top:11vh}
-.orb{width:72px;height:72px;margin:0 auto 22px;border-radius:50%;box-shadow:0 18px 50px -12px var(--ac);animation:br 5s ease-in-out infinite}@keyframes br{50%{transform:scale(1.07)}}
-.hello h2{font-size:30px;font-weight:600;margin:0 0 8px}.hello p{color:var(--mut);margin:0 0 26px}
-.sug{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:620px;margin:auto}
-.chip{border:1px solid var(--line);background:var(--pan);border-radius:99px;padding:8px 16px;font-size:14px}.chip:hover{border-color:var(--ac);color:var(--ac)}
-.comp{padding:0 22px 14px}
-.box{max-width:780px;margin:auto;border:1px solid var(--line);border-radius:24px;padding:12px 14px 10px;background:var(--pan);box-shadow:var(--sh);transition:border-color .15s,box-shadow .15s}
-.box:focus-within{border-color:var(--ac);box-shadow:0 0 0 4px color-mix(in srgb,var(--ac) 14%,transparent),var(--sh)}
-.box textarea{width:100%;border:0;outline:0;resize:none;background:none;max-height:200px;min-height:26px;padding:2px 4px}
-.row{display:flex;align-items:center;gap:8px}.row .sp{flex:1;color:var(--mut);font-size:12.5px}
-.plus{font-size:20px;width:34px;height:34px;border-radius:50%;color:var(--mut);display:grid;place-items:center}.plus:hover{background:var(--hov)}
-.plus.on{background:var(--err);color:#fff;animation:pl 1.4s infinite}@keyframes pl{50%{opacity:.65}}
-.send{width:36px;height:36px;border-radius:50%;font-size:18px;display:grid;place-items:center;box-shadow:0 6px 16px -6px var(--ac)}.send.stop{background:var(--err);box-shadow:none}
-.note{text-align:center;color:var(--mut);font-size:12px;margin-top:8px}
-@media(prefers-reduced-motion:reduce){.orb,.md:empty::before,.plus.on{animation:none}}
-.page{padding:26px 28px;overflow:auto;max-width:900px;width:100%;margin:auto}
-.page h1{font-size:26px;font-weight:600;margin:0}.ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
-.btn{background:var(--ac);color:var(--on);padding:8px 16px;border-radius:10px;font-weight:500}.btn:hover{filter:brightness(1.08)}.btn.g{background:none;color:var(--ink);border:1px solid var(--line)}.btn.g:hover{background:var(--hov)}
-.card{border:1px solid var(--line);background:var(--pan);border-radius:14px;padding:14px 18px;margin-bottom:12px;display:flex;justify-content:space-between;gap:12px;align-items:center;cursor:pointer;transition:border-color .15s}
-.card:hover{border-color:var(--ac)}.card.s{cursor:default}.card.s:hover{border-color:var(--line)}
-input[type=text],input[type=search],.fld{width:100%;background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:9px 12px;outline:0}
-input:focus,.fld:focus{border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 14%,transparent)}
-#ov{position:fixed;inset:0;background:rgba(10,12,22,.5);backdrop-filter:blur(3px);display:grid;place-items:center;z-index:50}#ov[hidden]{display:none}
-#dlg{background:var(--pan);border-radius:20px;padding:24px;width:min(560px,92vw);max-height:88vh;overflow:auto;box-shadow:var(--sh)}
-#dlg h3{margin:0 0 12px;font-size:20px}#dlg label{display:block;margin:14px 0 5px;color:var(--mut);font-size:12.5px;font-weight:600}
-.sw{display:inline-block;width:26px;height:26px;border-radius:50%;margin-right:8px;cursor:pointer;border:2px solid transparent;vertical-align:middle}.sw.on{border-color:var(--ink)}
-.sw.in{width:40px;height:30px;border:0;padding:0;background:none}
-.mnav{display:none}
-@media(max-width:900px){
-body{font-size:15.5px}
-section{border-radius:0}
-aside{position:fixed;left:0;top:0;bottom:0;width:300px;max-width:86vw;z-index:40;display:none;box-shadow:0 0 50px rgba(0,0,0,.4)}
-aside.open{display:flex}
-#tog{display:none}
-.mnav{display:block;font-size:20px;padding:2px 10px;flex:none}
-.ci b{visibility:visible;padding:0 6px}
-#tabs{padding:8px 10px 0}.bar{padding:8px 14px}#msgs{padding:14px 14px 6px}.comp{padding:0 10px max(10px,env(safe-area-inset-bottom))}
-.page{padding:18px 14px}.page h1{font-size:22px}
-.hello{margin-top:6vh}.hello h2{font-size:25px}.orb{width:60px;height:60px}
-.m.u{max-width:92%}.box textarea{font-size:16px}.note{font-size:11px}.dot::after{display:none}.dot{padding:6px}
-}
-</style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>ULTRON</title>
+  <meta name="description" content="ULTRON - AI assistant for chat, coding, games and video scripts." />
+  <meta name="theme-color" content="#0b0206" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/png" href="/icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
-<div id="app">
-<aside id="side">
-  <div class="top"><div class="brand"><span class="logo">Z</span><div><b>Zynex</b><small>by Zeltrox</small></div></div><button class="ib" data-pop="bmenu" title="Menu">☰</button><button class="ib" id="tog" title="Hide sidebar">▯</button></div>
-  <div class="pop" id="bmenu" hidden>
-    <button class="it" data-a="newchat">New chat</button><button class="it" data-a="settings">Settings</button><button class="it" data-a="clear">Delete all chats</button>
+  <!-- Logo sprite -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="logo" viewBox="0 0 100 100">
+        <polygon points="50,6 88,28 88,72 50,94 12,72 12,28" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/>
+        <polygon points="50,20 76,35 76,65 50,80 24,65 24,35" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".55"/>
+        <path d="M35 34v20a15 15 0 0 0 30 0V34" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="50" cy="50" r="3" fill="currentColor" opacity=".0"/>
+      </symbol>
+      <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V22h2v-3.08A7 7 0 0 0 19 12h-2Z" fill="currentColor"/></symbol>
+      <symbol id="i-send" viewBox="0 0 24 24"><path d="M3.4 20.4 21 12 3.4 3.6 3.39 10l12.6 2-12.6 2z" fill="currentColor"/></symbol>
+      <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M9 3h6l1 2h4v2H4V5h4l1-2Zm-3 6h12l-1 12H7L6 9Z" fill="currentColor"/></symbol>
+      <symbol id="i-gear" viewBox="0 0 24 24"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1l.4 2.6h4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5L19.4 13ZM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Z" fill="currentColor"/></symbol>
+      <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M3 10v4h4l5 4V6L7 10H3Zm13.5 2a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4ZM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6Z" fill="currentColor"/></symbol>
+      <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 10v4h4l5 4V6L7 10H3Zm13.6 2 2.7-2.7-1.4-1.4-2.7 2.7-2.7-2.7-1.4 1.4 2.7 2.7-2.7 2.7 1.4 1.4 2.7-2.7 2.7 2.7 1.4-1.4-2.7-2.7Z" fill="currentColor"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1Zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Zm0 16H8V7h11v14Z" fill="currentColor"/></symbol>
+      <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8l-5 4V6a2 2 0 0 1 1-2Z" fill="currentColor"/></symbol>
+      <symbol id="i-code" viewBox="0 0 24 24"><path d="m8.6 16.6-4.6-4.6 4.6-4.6L10 8.8 6.8 12 10 15.2l-1.4 1.4Zm6.8 0L14 15.2l3.2-3.2L14 8.8l1.4-1.4 4.6 4.6-4.6 4.6Z" fill="currentColor"/></symbol>
+      <symbol id="i-game" viewBox="0 0 24 24"><path d="M7 7h10a5 5 0 0 1 4.9 4l.9 4.5a3 3 0 0 1-5.2 2.5L16 16H8l-1.6 2a3 3 0 0 1-5.2-2.5l.9-4.5A5 5 0 0 1 7 7Zm0 3v1.5H5.5V13H7v1.5h1.5V13H10v-1.5H8.5V10H7Zm9 1a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm2 2a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z" fill="currentColor"/></symbol>
+      <symbol id="i-video" viewBox="0 0 24 24"><path d="M4 5h11a2 2 0 0 1 2 2v3.5l5-3v9l-5-3V17a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z" fill="currentColor"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7L8 5Z" fill="currentColor"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M5 20h14v-2H5v2Zm7-3 6-6h-4V4h-4v7H6l6 6Z" fill="currentColor"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="m6.4 5 5.6 5.6L17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4 6.4 5Z" fill="currentColor"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6V5Z" fill="currentColor"/></symbol>
+      <symbol id="i-history" viewBox="0 0 24 24"><path d="M13 3a9 9 0 0 0-9 9H1l3.9 3.9L9 12H6a7 7 0 1 1 2.05 4.95l-1.42 1.42A9 9 0 1 0 13 3Zm-1 5v5l4.3 2.5.8-1.3-3.6-2.1V8H12Z" fill="currentColor"/></symbol>
+      <symbol id="i-image" viewBox="0 0 24 24"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm3.5 4a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3ZM5 19h14v-3.5l-3.5-4-4 4.5-2.5-2.5L5 17v2Z" fill="currentColor"/></symbol>
+      <symbol id="i-clip" viewBox="0 0 24 24"><path d="M16.5 6v11.5a4 4 0 0 1-8 0V5a2.5 2.5 0 0 1 5 0v10.5a1 1 0 0 1-2 0V6H10v9.5a2.5 2.5 0 0 0 5 0V5a4 4 0 0 0-8 0v12.5a5.5 5.5 0 0 0 11 0V6h-1.5Z" fill="currentColor"/></symbol>
+      <symbol id="i-compose" viewBox="0 0 24 24"><path d="M5 3h8v2H5v14h14v-8h2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm13.6-.4 2.8 2.8L12 14.8l-3.1.6.6-3.1 9.1-9.7Z" fill="currentColor"/></symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M17.65 6.35A8 8 0 1 0 19.73 14h-2.08a6 6 0 1 1-1.41-6.24L13 11h7V4l-2.35 2.35Z" fill="currentColor"/></symbol>
+    </defs>
+  </svg>
+
+  <div class="app" id="app">
+    <div class="bg-grid" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <div class="brand">
+        <div class="orb orb-mini" id="miniOrb" data-state="idle" aria-hidden="true">
+          <span class="ring r1"></span><span class="ring r2"></span><span class="core"></span>
+          <svg class="logo"><use href="#logo"/></svg>
+        </div>
+        <div class="brand-text">
+          <h1>ULTRON</h1>
+          <button class="status" id="statusChip" type="button" aria-live="polite">
+            <span class="dot"></span><span id="statusText">Checking…</span>
+          </button>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="voiceToggle" type="button" aria-label="Toggle spoken replies" aria-pressed="false">
+          <svg><use href="#i-mute"/></svg>
+        </button>
+        <button class="icon-btn" id="clearBtn" type="button" aria-label="New chat" title="New chat (this chat stays saved in History)">
+          <svg><use href="#i-compose"/></svg>
+        </button>
+        <button class="icon-btn" id="histBtn" type="button" aria-label="Saved chats" title="Saved chats">
+          <svg><use href="#i-history"/></svg>
+        </button>
+        <button class="icon-btn" id="settingsBtn" type="button" aria-label="Settings">
+          <svg><use href="#i-gear"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="chat" id="chat" aria-live="polite">
+      <section class="hero" id="hero">
+        <div class="orb orb-hero" id="heroOrb" data-state="idle" aria-hidden="true">
+          <span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span>
+          <span class="wave w1"></span><span class="wave w2"></span>
+          <span class="core"></span>
+          <svg class="logo"><use href="#logo"/></svg>
+        </div>
+        <h2 id="heroTitle">ULTRON</h2>
+        <p class="hero-sub" id="heroSub">Your personal AI assistant</p>
+        <p class="creator">Created by <strong>Rehan</strong></p>
+        <div class="chips" id="chips"></div>
+      </section>
+      <div class="messages" id="messages"></div>
+    </main>
+
+    <div class="composer-wrap">
+      <div class="jarvis-bar" id="jarvisBar" hidden>
+        <button type="button" class="jv-btn" id="jvConvo">🎙 Hands-free</button>
+        <button type="button" class="jv-btn" id="jvWake">👂 Wake word: Hey Ultron</button>
+        <span class="jv-note">Works while this app is open.</span>
+      </div>
+      <div class="video-controls" id="videoControls" hidden>
+        <label for="videoLen">Video length: <strong id="videoLenLabel">30 sec</strong></label>
+        <input type="range" id="videoLen" min="0" max="14" step="1" value="3" />
+        <div class="vl-scale"><span>5 sec</span><span>1 hour</span></div>
+        <p class="vl-note">Writes the full script &amp; storyboard for your length. It cannot render video files.</p>
+      </div>
+      <div class="pills" id="pills" hidden></div>
+      <div class="plus-menu" id="plusMenu" hidden>
+        <button type="button" data-act="file"><svg><use href="#i-clip"/></svg>Upload file</button>
+        <button type="button" data-act="photo"><svg><use href="#i-image"/></svg>Upload photo</button>
+        <button type="button" data-act="image"><svg><use href="#i-image"/></svg>Create image</button>
+      </div>
+      <input type="file" id="photoInput" hidden accept="image/*" />
+      <input type="file" id="fileInput" hidden accept=".pdf,.docx,.txt,.md,.csv,.tsv,.json,.xml,.html,.htm,.css,.js,.ts,.py,.java,.c,.cpp,.cs,.php,.rb,.go,.rs,.sql,.yaml,.yml,.log,.ini" />
+      <form class="composer" id="composer" autocomplete="off">
+        <button class="mic-btn" id="plusBtn" type="button" aria-label="Add: upload a file or create an image" title="Upload file or create image">
+          <svg><use href="#i-plus"/></svg>
+        </button>
+        <button class="mic-btn" id="micBtn" type="button" aria-label="Speak with microphone">
+          <svg><use href="#i-mic"/></svg>
+        </button>
+        <textarea id="input" rows="1" placeholder="Ask ULTRON anything…" enterkeyhint="send" aria-label="Message"></textarea>
+        <button class="send-btn" id="sendBtn" type="submit" aria-label="Send message">
+          <svg><use href="#i-send"/></svg>
+        </button>
+      </form>
+    </div>
+
+    <nav class="bottom-nav" id="nav" aria-label="Modes">
+      <button type="button" data-mode="chat" class="active"><svg><use href="#i-chat"/></svg><span>Chat</span></button>
+      <button type="button" data-mode="code"><svg><use href="#i-code"/></svg><span>Code</span></button>
+      <button type="button" data-mode="jarvis"><svg><use href="#i-mic"/></svg><span>Voice</span></button>
+    </nav>
   </div>
-  <nav>
-    <button data-k="new"><i>+</i>New</button><button data-k="search"><i>⌕</i>Search</button>
-    <button data-k="projects"><i>▤</i>Projects</button><button data-k="artifacts"><i>◫</i>Artifacts</button><button data-k="plugins"><i>⚡</i>Plugins</button>
-  </nav>
-  <div class="lab">Chats</div><div id="chats"></div>
-  <div class="pop" id="umenu" hidden>
-    <button class="it" data-a="settings">Settings</button><button class="it" data-a="dark">Toggle dark mode</button><button class="it" data-a="clear">Delete all chats</button>
+
+  <!-- Settings -->
+  <dialog class="sheet" id="settings">
+    <form method="dialog" class="sheet-inner" id="settingsForm">
+      <div class="sheet-head">
+        <h3>Settings</h3>
+        <button class="icon-btn" value="close" aria-label="Close settings"><svg><use href="#i-close"/></svg></button>
+      </div>
+
+      <div class="field">
+        <label for="aiProvider">AI provider</label>
+        <select id="aiProvider"></select>
+      </div>
+      <div class="field">
+        <label for="aiModel">Model</label>
+        <input type="text" id="aiModel" list="modelList" placeholder="Pick or type a model name" autocomplete="off" autocapitalize="off" spellcheck="false" />
+        <datalist id="modelList"></datalist>
+        <small id="modelHint">Only providers with a key on the server are shown.</small>
+      </div>
+
+      <div class="field">
+        <label for="accessCode">Access code</label>
+        <input type="password" id="accessCode" placeholder="Only needed if you set ACCESS_CODE" autocomplete="off" />
+        <small id="accessHint">Stored only on this phone.</small>
+      </div>
+
+      <div class="field">
+        <label for="speechLang">Microphone language</label>
+        <select id="speechLang">
+          <option value="en-IN">English (India)</option>
+          <option value="en-US">English (US)</option>
+          <option value="en-GB">English (UK)</option>
+        </select>
+      </div>
+
+      <div class="field row">
+        <label for="autoSpeak">Speak replies aloud</label>
+        <input type="checkbox" id="autoSpeak" />
+      </div>
+      <div class="field row">
+        <label for="autoSend">Send automatically after voice input</label>
+        <input type="checkbox" id="autoSend" />
+      </div>
+      <div class="field">
+        <label for="voiceRate">Voice speed: <span id="voiceRateLabel">1.0×</span></label>
+        <input type="range" id="voiceRate" min="0.7" max="1.4" step="0.1" value="1" />
+      </div>
+      <div class="field">
+        <button type="button" class="btn ghost" id="testVoice">Test voice</button>
+      </div>
+
+      <div class="field">
+        <button type="button" class="btn" id="installBtn">Install on this phone</button>
+        <small id="installHint"></small>
+      </div>
+
+      <div class="about">
+        <svg class="logo"><use href="#logo"/></svg>
+        <div><strong>ULTRON</strong><br /><span id="aboutModel">AI: not connected</span></div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Saved chats -->
+  <dialog class="sheet" id="histSheet">
+    <div class="sheet-inner">
+      <div class="sheet-head">
+        <h3>Saved chats</h3>
+        <form method="dialog"><button class="icon-btn" aria-label="Close saved chats"><svg><use href="#i-close"/></svg></button></form>
+      </div>
+      <div class="hist-list" id="histList"></div>
+    </div>
+  </dialog>
+
+  <!-- Code preview -->
+  <div class="preview" id="preview" hidden>
+    <div class="preview-bar">
+      <strong>Live preview</strong>
+      <div>
+        <button class="icon-btn" id="previewReload" type="button" aria-label="Restart preview"><svg><use href="#i-refresh"/></svg></button>
+        <button class="icon-btn" id="previewClose" type="button" aria-label="Close preview"><svg><use href="#i-close"/></svg></button>
+      </div>
+    </div>
+    <iframe id="previewFrame" title="Preview" sandbox="allow-scripts allow-modals allow-forms allow-pointer-lock"></iframe>
   </div>
-  <button id="ubtn" data-pop="umenu"><span class="av" id="av">Y</span><span id="uname">Yusuf</span><span class="mut" style="padding:0">· Local</span></button>
-</aside>
-<section><div id="tabs"></div><div id="main"></div></section>
-</div>
-<div id="ov" hidden><div id="dlg"></div></div>
-<input type="file" id="file" multiple hidden>
 
-<script>
-const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
-const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-const md=t=>t.split('```').map((p,i)=>{if(i%2){const n=p.indexOf('\n');return '<pre><code>'+esc(n>-1?p.slice(n+1):p)+'</code></pre>'}return esc(p).replace(/`([^`\n]+)`/g,'<code>$1</code>').replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>')}).join('');
-const MODELS=[['Zynex.1','Fast and light'],['Zynex.2','Balanced for everyday use'],['Zynex.3','Detailed answers'],['Zynex.4','Most capable']];
-const PLUG=[['Code helper','Help with code and always use fenced code blocks.'],['Translator','Translate between Hindi and English when asked.'],['Summarizer','Keep answers short and summarised.']];
-const COLORS=['#5B5BF0','#0F766E','#4F46E5','#C2410C','#BE123C','#334155','#15803D'];
-const SUG=[['Explain something simply','Explain how WiFi works in simple words.'],['Write code','Write a Python function that checks if a number is prime, and show an example.'],['Translate Hindi to English','Translate to English: मुझे कल सुबह जल्दी उठना है।'],['Plan my study day','Help me plan a focused study day with short breaks.']];
-const helloHTML=()=>`<div class="hello"><div class="orb"></div><h2>Hi ${esc(D.set.name)}, what are we working on?</h2><p>${esc(D.set.model)} is ready to chat.</p><div class="sug">${SUG.map(x=>`<button class="chip" data-sug="${esc(x[1])}">${x[0]}</button>`).join('')}</div></div>`;
-const SAME=/*ZYNEX_SAME*/false; // server.js turns this on: the page and the AI then share one address
-let D;try{D=JSON.parse(localStorage.zx)}catch(e){}
-D=D||{chats:[],projects:[],set:{}};
-D.set=Object.assign({url:SAME?location.origin:'http://localhost:11434',accent:'#5B5BF0',theme:'light',system:'',temp:0.7,model:'Zynex.1',map:{},plugins:{},name:'Yusuf',vlang:'en'},D.set);
-if(D.set.ui!=2){D.set.ui=2;D.set.accent='#5B5BF0'}
-if(SAME)D.set.url=location.origin;
-const save=()=>{try{localStorage.zx=JSON.stringify(D)}catch(e){}};
-try{const u=new URLSearchParams(location.search).get('ollama');if(u){D.set.url=u.trim();save();window.history.replaceState(null,'',location.pathname)}}catch(e){}
-let tabs=[{id:1,kind:'chat',chat:null}],act=1,tid=1,installed=[],online=false,busy=false,ctrl=null,q='',vstate='',rec=null,asr=null,asrKey='';
-const cur=()=>tabs.find(t=>t.id==act),chatOf=t=>t.chat&&D.chats.find(c=>c.id==t.chat),proj=id=>D.projects.find(p=>p.id==id);
-
-function look(){document.documentElement.dataset.t=D.set.theme;document.documentElement.style.setProperty('--ac',D.set.accent);$('#uname').textContent=D.set.name;$('#av').textContent=D.set.name[0]||'Y'}
-function renderAll(){look();renderSide();renderTabs();renderMain()}
-function renderSide(){const t=cur();
-  $('#chats').innerHTML=D.chats.map(c=>`<div class="ci${t.chat==c.id?' on':''}" data-chat="${c.id}"><span>${esc(c.title)}</span><b data-del="${c.id}">×</b></div>`).join('')||'<div class="mut">No chats yet</div>';
-  $$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.k==(t.kind=='chat'?'':t.kind)))}
-function tabName(t){if(t.kind=='chat')return chatOf(t)?chatOf(t).title:'New chat';if(t.kind=='project')return(proj(t.pid)||{name:'Project'}).name;return t.kind[0].toUpperCase()+t.kind.slice(1)}
-function renderTabs(){$('#tabs').innerHTML='<button class="ib mnav" data-a="side" aria-label="Menu">☰</button>'+tabs.map(t=>`<div class="tab${t.id==act?' on':''}" data-tab="${t.id}"><span>${esc(tabName(t))}</span><b data-x="${t.id}">×</b></div>`).join('')+'<button class="ib" data-a="newtab" title="New tab">+</button>'}
-function addTab(o){o.id=++tid;tabs.push(o);act=o.id;renderAll()}
-function openKind(k,extra){const f=tabs.find(t=>t.kind==k&&(!extra||t.pid==extra.pid));if(f){act=f.id;renderAll()}else addTab(Object.assign({kind:k},extra))}
-function newChat(pid){const t=cur();if(t.kind=='chat'&&!chatOf(t)&&!pid){renderAll();return}addTab({kind:'chat',chat:null,project:pid||null})}
-function openChat(id){const f=tabs.find(t=>t.chat==id);if(f){act=f.id;renderAll();return}const t=cur();if(t.kind=='chat'&&!chatOf(t)){t.chat=id;renderAll()}else addTab({kind:'chat',chat:id})}
-function closeTab(id){if(tabs.length==1){tabs[0]={id:++tid,kind:'chat',chat:null};act=tid}else{const i=tabs.findIndex(t=>t.id==id);tabs.splice(i,1);if(act==id)act=tabs[Math.max(0,i-1)].id}renderAll()}
-
-function renderMain(){const t=cur(),m=$('#main');
-  if(t.kind=='chat'){const c=chatOf(t),pj=proj(c?c.project:t.project);
-    m.innerHTML=`<div class="bar"><div class="t">${esc(c?c.title:'New chat')}</div><span class="dot${online?' on':''}" id="dot" title="${online?'Connected to Ollama':'Ollama not reachable'}"></span>
-    <div class="rel"><button class="mb" data-pop="mm">${esc(D.set.model)} ▾</button><div class="pop" id="mm" hidden>${MODELS.map(x=>`<button class="it" data-model="${x[0]}">${x[0]}${x[0]==D.set.model?' ✓':''}<small>${x[1]}</small></button>`).join('')}</div></div></div>
-    <div id="msgs"><div class="col">${c&&c.messages.length?c.messages.map(bub).join(''):helloHTML()}</div></div>
-    <div class="comp"><div class="box"><textarea id="in" rows="1" placeholder="Ask Zynex anything"></textarea>
-    <div class="row"><div class="rel"><button class="plus" data-pop="pm">+</button><div class="pop" id="pm" hidden style="top:auto;bottom:38px;left:0;right:auto"><button class="it" data-a="upload">Upload or add files</button>
-    <div class="mut" style="padding:4px 10px">Add to project</div>${D.projects.map(p=>`<button class="it" data-addp="${p.id}">${esc(p.name)}${pj&&pj.id==p.id?' ✓':''}</button>`).join('')||'<div class="mut">No projects yet</div>'}</div></div>
-    <span class="sp" id="sp" data-p="${pj?'Project: '+esc(pj.name):''}">${pj?'Project: '+esc(pj.name):''}</span><button class="plus${vstate=='rec'?' on':''}" id="mic" title="Voice typing (Ctrl+M)" aria-label="Voice typing"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="send${busy?' stop':''}" id="send" title="${busy?'Stop':'Send'}">${busy?'■':'↑'}</button></div></div>
-    <div class="note">Zynex runs on your own Ollama model and can make mistakes.</div></div>`;
-    const s=$('#msgs');s.scrollTop=s.scrollHeight;if(!matchMedia('(max-width:900px)').matches)$('#in').focus();micUI();return}
-  if(t.kind=='projects'){m.innerHTML=`<div class="page"><div class="ph"><h1>Projects</h1><button class="btn" data-a="newproj">+ New project</button></div>`+
-    (D.projects.map(p=>`<div class="card" data-proj="${p.id}"><div><b>${esc(p.name)}</b><div class="mut" style="padding:0">${D.chats.filter(c=>c.project==p.id).length} chats</div></div><button class="btn g" data-delp="${p.id}">Delete</button></div>`).join('')||'<div class="mut">No projects yet. Create one to group related chats.</div>')+'</div>';return}
-  if(t.kind=='project'){const p=proj(t.pid);if(!p){m.innerHTML='';return}
-    m.innerHTML=`<div class="page"><div class="ph"><h1>${esc(p.name)}</h1><button class="btn" data-newin="${p.id}">+ New chat</button></div>`+
-    (D.chats.filter(c=>c.project==p.id).map(c=>`<div class="card" data-chat="${c.id}"><b>${esc(c.title)}</b></div>`).join('')||'<div class="mut">No chats in this project yet.</div>')+'</div>';return}
-  if(t.kind=='plugins'){m.innerHTML=`<div class="page"><div class="ph"><h1>Plugins</h1><button class="btn" data-a="newtab">+ New</button></div><p class="mut" style="padding:0 0 12px">Turn a plugin on to add its instructions to every chat.</p>`+
-    PLUG.map(p=>`<div class="card s"><div><b>${p[0]}</b><div class="mut" style="padding:0">${p[1]}</div></div><button class="btn${D.set.plugins[p[0]]?'':' g'}" data-plug="${p[0]}">${D.set.plugins[p[0]]?'On':'Off'}</button></div>`).join('')+'</div>';return}
-  if(t.kind=='artifacts'){const a=[];D.chats.forEach(c=>c.messages.forEach(x=>{if(x.role=='assistant')x.content.split('```').forEach((p,i)=>{if(i%2){const n=p.indexOf('\n');a.push([c.title,n>-1?p.slice(n+1):p])}})}));
-    window._art=a;m.innerHTML=`<div class="page"><div class="ph"><h1>Artifacts</h1></div>`+(a.map((x,i)=>`<div class="card s" style="display:block"><div class="mut" style="padding:0 0 6px">From: ${esc(x[0])}</div><pre><code>${esc(x[1])}</code></pre><button class="btn g" data-art="${i}">Copy</button></div>`).join('')||'<div class="mut">Code blocks from your chats appear here.</div>')+'</div>';return}
-  if(t.kind=='search'){m.innerHTML=`<div class="page"><div class="ph"><h1>Search</h1></div><input type="search" id="q" placeholder="Search your chats..." value="${esc(q)}"><div id="res" style="margin-top:14px"></div></div>`;res();$('#q').focus()}}
-function res(){const r=$('#res');if(!r)return;const k=q.toLowerCase(),h=k?D.chats.filter(c=>(c.title+c.messages.map(x=>x.content).join(' ')).toLowerCase().includes(k)):[];
-  r.innerHTML=h.map(c=>`<div class="card" data-chat="${c.id}"><b>${esc(c.title)}</b></div>`).join('')||`<div class="mut">${k?'No matching chats.':'Type to search all chats.'}</div>`}
-function bub(x){return x.role=='user'?`<div class="m u">${esc(x.content)}</div>`:`<div class="m${x.err?' err':''}"><div class="md">${md(x.content)}</div>${x.content&&!x.err?'<button class="cp" data-copy>Copy</button>':''}</div>`}
-
-function micUI(msg,err){const b=$('#mic'),s=$('#sp');if(b)b.classList.toggle('on',vstate=='rec');
-  if(s){s.textContent=msg||({rec:'Listening... tap the mic again when you finish.',think:'Converting speech to text...'}[vstate])||s.dataset.p;s.style.color=err?'var(--err)':''}}
-async function loadASR(){const hi=D.set.vlang=='hi',key=hi?'Xenova/whisper-small':'Xenova/whisper-base.en';
-  if(asr&&asrKey==key)return asr;
-  const T=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.3.3');T.env.allowLocalModels=false;asrKey=key;
-  asr=T.pipeline('automatic-speech-recognition',key,{progress_callback:p=>{if(vstate&&p.status=='progress')micUI('Downloading voice model (first time only)... '+Math.round(p.progress)+'%')}});
-  asr.catch(()=>{asr=null});return asr}
-async function voice(){if(vstate=='think')return;if(vstate=='rec'){rec.stop();return}
-  let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){micUI('Microphone is blocked. Open Android Settings > Apps > Zynex Chat > Permissions and allow Microphone.',true);return}
-  const chunks=[];rec=new MediaRecorder(stream);rec.cancel=false;
-  rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
-  rec.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());if(rec.cancel){vstate='';micUI();return}
-    vstate='think';micUI();
-    try{const ctx=new AudioContext({sampleRate:16000});const au=(await ctx.decodeAudioData(await new Blob(chunks).arrayBuffer())).getChannelData(0);ctx.close();
-      const pipe=await loadASR(),o={chunk_length_s:30,stride_length_s:5};if(D.set.vlang=='hi'){o.language='hindi';o.task='transcribe'}
-      const r=await pipe(au,o),txt=(r.text||'').replace(/\[[A-Za-z_ ]+\]/g,'').trim(),ta=$('#in');
-      if(ta&&txt){ta.value+=(ta.value&&!/\s$/.test(ta.value)?' ':'')+txt;ta.dispatchEvent(new Event('input',{bubbles:true}));ta.focus()}
-      vstate='';micUI(txt?'':'Could not hear any speech. Please try again.',!txt)
-    }catch(e){vstate='';const m=String(e&&e.message||e);micUI(/fetch|import|network/i.test(m)?'The voice model could not be downloaded. Check your internet connection (needed only the first time).':'Voice error: '+m,true)}};
-  rec.start();vstate='rec';micUI();loadASR().catch(()=>{})}
-async function checkServer(){try{const r=await fetch(D.set.url.replace(/\/+$/,'')+'/api/tags');if(!r.ok)throw 0;installed=((await r.json()).models||[]).map(m=>m.name);online=true}catch(e){online=false}const d=$('#dot');if(d){d.className='dot'+(online?' on':'');d.title=online?'Connected to Ollama':'Ollama not reachable'}}
-function paint(c){const t=cur();if(chatOf(t)!==c)return;const e=$$('#msgs .m').pop(),x=c.messages[c.messages.length-1];if(e&&x){e.className='m'+(x.err?' err':'');e.querySelector('.md')&&(e.querySelector('.md').innerHTML=md(x.content));const s=$('#msgs');s.scrollTop=s.scrollHeight}}
-async function send(){if(busy){ctrl&&ctrl.abort();return}
-  const ta=$('#in'),text=ta.value.trim();if(!text)return;if(vstate=='rec'){rec.cancel=true;rec.stop()}const t=cur();let c=chatOf(t);
-  if(!c){c={id:Date.now(),title:text.slice(0,40),project:t.project||null,messages:[]};D.chats.unshift(c);t.chat=c.id}
-  c.messages.push({role:'user',content:text});const b={role:'assistant',content:''};c.messages.push(b);busy=true;save();renderAll();
-  const om=D.set.map[D.set.model]||installed[0];
-  const sys=[D.set.system,...PLUG.filter(p=>D.set.plugins[p[0]]).map(p=>p[1])].filter(Boolean).join('\n');
-  ctrl=new AbortController();
-  try{if(!om)throw new Error('NO_MODEL');
-    const r=await fetch(D.set.url.replace(/\/+$/,'')+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},signal:ctrl.signal,
-      body:JSON.stringify({model:om,stream:true,options:{temperature:+D.set.temp},messages:[...(sys?[{role:'system',content:sys}]:[]),...c.messages.slice(0,-1).map(x=>({role:x.role,content:x.content}))]})});
-    if(!r.ok){let d='';try{d=(await r.json()).error}catch(e){}throw new Error(d||'Server error '+r.status)}
-    const rd=r.body.getReader(),dc=new TextDecoder();let buf='';
-    for(;;){const {done,value}=await rd.read();if(done)break;buf+=dc.decode(value,{stream:true});let i;
-      while((i=buf.indexOf('\n'))>=0){const l=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!l)continue;const j=JSON.parse(l);if(j.error)throw new Error(j.error);if(j.message&&j.message.content){b.content+=j.message.content;paint(c)}}}
-  }catch(e){if(e.name!='AbortError'){b.err=true;b.content=(b.content?b.content+'\n\n':'')+(e.message=='NO_MODEL'?'No Ollama model found. Open Settings, choose the Ollama model for '+D.set.model+', and make sure Ollama is running.':e instanceof TypeError?'Cannot reach Ollama at '+D.set.url+'. Start Ollama on your PC and try again. On the phone, Settings > Ollama address must be your PC address, for example http://192.168.1.5:11434':e.message);online=!(e instanceof TypeError)&&online}}
-  if(!b.content)c.messages.pop(),c.messages.pop(),ta.value=text;
-  busy=false;ctrl=null;save();renderAll();checkServer()}
-
-function dlg(h){$('#dlg').innerHTML=h;$('#ov').hidden=false}
-function settings(){const s=D.set;
-  dlg(`<h3>Settings</h3><label>Your name</label><input type="text" id="s-name" value="${esc(s.name)}">
-  <label>Appearance</label><button class="btn g" data-a="dark">${s.theme=='dark'?'Switch to light mode':'Switch to dark mode'}</button>
-  <label>Accent colour</label><div>${COLORS.map(c=>`<span class="sw${c==s.accent?' on':''}" style="background:${c}" data-col="${c}"></span>`).join('')}<input class="sw in" type="color" id="s-col" value="${s.accent}"></div>
-  <label>Ollama address</label><input type="text" id="s-url" value="${esc(s.url)}"><div class="mut" style="padding:4px 0">Status: <b>${online?'Connected':'Not connected'}</b> · <a href="#" data-a="test" style="color:var(--ac)">Test connection</a></div>
-  <label>Link each Zynex model to an Ollama model (empty = first installed model)</label><datalist id="dl">${installed.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
-  ${MODELS.map(m=>`<div style="display:flex;gap:8px;margin-bottom:6px;align-items:center"><span style="width:70px">${m[0]}</span><input type="text" list="dl" data-map="${m[0]}" value="${esc(s.map[m[0]]||'')}" placeholder="e.g. zynex:latest"></div>`).join('')}
-  <label>System prompt (optional)</label><textarea class="fld" id="s-sys" rows="2">${esc(s.system)}</textarea>
-  <label>Temperature: <span id="s-tv">${s.temp}</span></label><input type="range" id="s-temp" min="0" max="1.5" step="0.1" value="${s.temp}" style="width:100%;accent-color:var(--ac)">
-  <label>Voice typing language</label><select class="fld" id="s-vl"><option value="en"${s.vlang=='en'?' selected':''}>English (best accuracy, about 75 MB first-time download)</option><option value="hi"${s.vlang=='hi'?' selected':''}>Hindi (larger, about 250 MB first-time download)</option></select>
-  <div style="text-align:right;margin-top:16px"><button class="btn" data-a="close">Done</button></div>`)}
-function newProject(){dlg(`<h3>New project</h3><label>Project name</label><input type="text" id="pn" placeholder="e.g. College notes"><div style="text-align:right;margin-top:16px"><button class="btn g" data-a="close">Cancel</button> <button class="btn" data-a="mkproj">Create project</button></div>`);$('#pn').focus()}
-function mkproj(){const n=$('#pn').value.trim();if(!n)return;D.projects.push({id:Date.now(),name:n});save();$('#ov').hidden=true;renderAll()}
-
-document.addEventListener('click',e=>{const T=e.target,g=s=>T.closest(s);let el;
-  if(!g('[data-pop]')&&!g('.pop'))$$('.pop').forEach(p=>p.hidden=true);
-  if(el=g('[data-pop]')){const p=$('#'+el.dataset.pop);p.hidden=!p.hidden;return}
-  if(el=g('[data-del]')){const id=+el.dataset.del;D.chats=D.chats.filter(c=>c.id!=id);tabs.forEach(t=>{if(t.chat==id)t.chat=null});save();renderAll();return}
-  if(el=g('[data-delp]')){const id=+el.dataset.delp;D.projects=D.projects.filter(p=>p.id!=id);D.chats.forEach(c=>{if(c.project==id)c.project=null});tabs=tabs.filter(t=>t.pid!=id);if(!tabs.find(t=>t.id==act))act=tabs[0].id;save();renderAll();return}
-  if(el=g('[data-sug]')){$('#in').value=el.dataset.sug;send();return}
-  if(el=g('[data-copy]')){navigator.clipboard.writeText(el.previousElementSibling.textContent);el.textContent='Copied';return}
-  if(el=g('[data-art]')){navigator.clipboard.writeText(window._art[el.dataset.art][1]);el.textContent='Copied';return}
-  if(el=g('[data-chat]')){openChat(+el.dataset.chat);return}
-  if(el=g('[data-x]')){closeTab(+el.dataset.x);return}
-  if(el=g('[data-tab]')){act=+el.dataset.tab;renderAll();return}
-  if(el=g('nav [data-k]')){el.dataset.k=='new'?newChat():openKind(el.dataset.k);return}
-  if(el=g('[data-model]')){D.set.model=el.dataset.model;save();renderMain();return}
-  if(el=g('[data-proj]')){openKind('project',{pid:+el.dataset.proj});return}
-  if(el=g('[data-newin]')){newChat(+el.dataset.newin);return}
-  if(el=g('[data-addp]')){const t=cur(),c=chatOf(t),id=+el.dataset.addp;t.project=id;if(c)c.project=id;save();renderMain();return}
-  if(el=g('[data-plug]')){const k=el.dataset.plug;D.set.plugins[k]=!D.set.plugins[k];save();renderMain();return}
-  if(el=g('[data-col]')){D.set.accent=el.dataset.col;save();look();settings();return}
-  if(el=g('[data-a]')){const a=el.dataset.a;$$('.pop').forEach(p=>p.hidden=true);
-    if(a=='newchat')newChat();else if(a=='side')$('#side').classList.toggle('open');else if(a=='newtab')addTab({kind:'chat',chat:null});else if(a=='settings'){checkServer().then(settings);settings()}
-    else if(a=='dark'){D.set.theme=D.set.theme=='dark'?'light':'dark';save();look();if(!$('#ov').hidden)settings()}
-    else if(a=='clear'){if(confirm('Delete all chats?')){D.chats=[];tabs.forEach(t=>t.chat=null);save();renderAll()}}
-    else if(a=='upload')$('#file').click();else if(a=='newproj')newProject();else if(a=='mkproj')mkproj();
-    else if(a=='close')$('#ov').hidden=true;else if(a=='test')checkServer().then(settings);
-    e.preventDefault();return}
-  if(g('#mic')){voice();return}if(g('#send')){send();return}
-  if(T.id=='ov')$('#ov').hidden=true;if(T.id=='tog'){$('#side').classList.toggle('hide')}});
-document.addEventListener('keydown',e=>{if(e.target.id=='in'&&e.key=='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}
-  if(e.target.id=='pn'&&e.key=='Enter')mkproj();if(e.ctrlKey&&e.key==','){e.preventDefault();settings()}if(e.ctrlKey&&e.key.toLowerCase()=='m'){e.preventDefault();voice()}if(e.key=='Escape')$('#ov').hidden=true});
-document.addEventListener('input',e=>{const T=e.target;
-  if(T.id=='in'){T.style.height='auto';T.style.height=Math.min(T.scrollHeight,200)+'px'}
-  if(T.id=='q'){q=T.value;res()}
-  if(T.id=='s-name'){D.set.name=T.value||'You';save();look()}
-  if(T.id=='s-url'){D.set.url=T.value.trim();save()}
-  if(T.id=='s-sys'){D.set.system=T.value;save()}
-  if(T.id=='s-vl'){D.set.vlang=T.value;save()}if(T.id=='s-temp'){D.set.temp=T.value;$('#s-tv').textContent=T.value;save()}
-  if(T.id=='s-col'){D.set.accent=T.value;save();look()}
-  if(T.dataset&&T.dataset.map){D.set.map[T.dataset.map]=T.value.trim();save()}});
-$('#file').addEventListener('change',e=>{[...e.target.files].forEach(f=>{const r=new FileReader();r.onload=()=>{const ta=$('#in');if(ta)ta.value+=(ta.value?'\n\n':'')+'File: '+f.name+'\n```\n'+String(r.result).slice(0,20000)+'\n```'};r.readAsText(f)});e.target.value=''});
-
-document.addEventListener('click',e=>{const sd=$('#side');if(!sd.classList.contains('open')||e.target.closest('.mnav'))return;
-  if(!e.target.closest('aside')||e.target.closest('[data-chat],nav [data-k],[data-a=newchat]'))sd.classList.remove('open')});
-
-checkServer().then(()=>{const d=$('#dot');if(d){d.className='dot'+(online?' on':'')}});renderAll();
-</script>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="/app.js"></script>
 </body>
 </html>
